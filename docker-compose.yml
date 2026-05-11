@@ -2,15 +2,14 @@ version: '3.8'
 
 services:
   db:
-    image: mysql:8
+    build: ./database
     container_name: mysql_db
+    restart: always
     environment:
       MYSQL_ROOT_PASSWORD: admin123
       MYSQL_DATABASE: tienda_innovatech
     ports:
       - "3306:3306"
-    volumes:
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 
   ventas:
     build: ./back-Ventas_SpringBoot
@@ -44,7 +43,7 @@ services:
     build: ./front_despacho
     container_name: react_frontend
     ports:
-      - "80:80" # El front se verá en http://localhost
+      - "80:80"
     depends_on:
       - ventas
       - despachos
