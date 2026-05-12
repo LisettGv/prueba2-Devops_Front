@@ -21,7 +21,7 @@ services:
     environment:
       DB_ENDPOINT: db
       DB_PORT: 3306
-      DB_NAME: tienda_innovatech?allowPublicKeyRetrieval=true&useSSL=false
+      DB_NAME: tienda_innovatech
       DB_USERNAME: root
       DB_PASSWORD: admin123
     depends_on:
@@ -37,7 +37,7 @@ services:
     environment:
       DB_ENDPOINT: db
       DB_PORT: 3306
-      DB_NAME: tienda_innovatech?allowPublicKeyRetrieval=true&useSSL=false
+      DB_NAME: tienda_innovatech
       DB_USERNAME: root
       DB_PASSWORD: admin123
     depends_on:
