@@ -1,4 +1,4 @@
-name: Deploy Innovatech Chile
+name: Deploy Innovatech Chile.
 
 on:
   push:
