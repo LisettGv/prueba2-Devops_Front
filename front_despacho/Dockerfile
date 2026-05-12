@@ -1,16 +1,30 @@
-# Fase 1: Construcción (Build)
+
 FROM node:18-alpine AS build
+
 WORKDIR /app
+
+
 COPY package*.json ./
-RUN npm install
+RUN npm ci --only=production
+
+
 COPY . .
 RUN npm run build
 
-# Fase 2: Servidor Web (Nginx)
+# Fase 2: Servidor Web Seguro (Nginx)
 FROM nginx:alpine
-# Vite por defecto deja los archivos en la carpeta /dist
+
+
+RUN touch /var/run/nginx.pid && \
+    chown -R nginx:nginx /var/run/nginx.pid /var/cache/nginx /var/log/nginx /etc/nginx/conf.d
+
+
 COPY --from=build /app/dist /usr/share/nginx/html
-# Copiamos una configuración básica de Nginx para que las rutas de React funcionen
-RUN echo "server { listen 80; location / { root /usr/share/nginx/html; index index.html; try_files \$uri \$uri/ /index.html; } }" > /etc/nginx/conf.d/default.conf
+
+
+COPY --from=build /app/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Cambiamos al usuario de menor privilegio
+USER nginx
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

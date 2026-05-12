@@ -1,0 +1,30 @@
+name: Deploy Innovatech Chile
+
+on:
+  push:
+    branches: [ main ] # Se activa cuando haces Git Push a la rama main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v3
+
+      - name: Desplegar en AWS vía SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            # Entrar a la carpeta del proyecto en el servidor
+            if [ ! -d "proyecto-final" ]; then
+              git clone https://github.com/${{ github.repository }}.git proyecto-final
+            fi
+            cd proyecto-final
+            git pull origin main
+            
+            # Levantar los contenedores con la "Grúa"
+            docker-compose down
+            docker-compose up -d --build

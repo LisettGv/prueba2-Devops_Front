@@ -10,6 +10,10 @@ services:
       MYSQL_DATABASE: tienda_innovatech
     ports:
       - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - backend_net
 
   ventas:
     build:
@@ -26,6 +30,9 @@ services:
       DB_PASSWORD: admin123
     depends_on:
       - db
+    networks:
+      - backend_net
+      - frontend_net
 
   despachos:
     build:
@@ -42,12 +49,27 @@ services:
       DB_PASSWORD: admin123
     depends_on:
       - db
+    networks:
+      - backend_net
+      - frontend_net
 
   frontend:
     build: ./front_despacho
     container_name: react_frontend
     ports:
       - "80:80"
+    environment:
+      - VITE_API_URL_VENTAS=${VITE_API_URL_VENTAS}
+      - VITE_API_URL_DESPACHOS=${VITE_API_URL_DESPACHOS}
     depends_on:
       - ventas
       - despachos
+    networks:
+      - frontend_net
+
+volumes:
+  mysql_data:
+
+networks:
+  backend_net:
+  frontend_net:
