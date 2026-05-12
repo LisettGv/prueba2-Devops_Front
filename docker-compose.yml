@@ -9,31 +9,35 @@ services:
       MYSQL_ROOT_PASSWORD: admin123
       MYSQL_DATABASE: tienda_innovatech
     ports:
-      - "3306:3306"
+      - "3307:3306"
 
   ventas:
-    build: ./back-Ventas_SpringBoot
+    build:
+      context: ./back-Ventas_SpringBoot/Springboot-API-REST
+      dockerfile: Dockerfile
     container_name: ventas_service
     ports:
       - "8080:8080"
     environment:
       DB_ENDPOINT: db
       DB_PORT: 3306
-      DB_NAME: tienda_innovatech
+      DB_NAME: tienda_innovatech?allowPublicKeyRetrieval=true&useSSL=false
       DB_USERNAME: root
       DB_PASSWORD: admin123
     depends_on:
       - db
 
   despachos:
-    build: ./back-Despachos_SpringBoot
+    build:
+      context: ./back-Despachos_SpringBoot/Springboot-API-REST-DESPACHO
+      dockerfile: Dockerfile
     container_name: despachos_service
     ports:
       - "8081:8081"
     environment:
       DB_ENDPOINT: db
       DB_PORT: 3306
-      DB_NAME: tienda_innovatech
+      DB_NAME: tienda_innovatech?allowPublicKeyRetrieval=true&useSSL=false
       DB_USERNAME: root
       DB_PASSWORD: admin123
     depends_on:
