@@ -7,7 +7,7 @@ COPY pom.xml .
 COPY src ./src
 
 # Creamos un usuario de sistema para no correr como root (Punto clave IE1)
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN groupadd -r spring && useradd -r -g spring spring
 USER spring:spring
 
 

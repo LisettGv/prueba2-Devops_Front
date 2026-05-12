@@ -10,7 +10,7 @@ FROM eclipse-temurin:17-jdk-alpine
 WORKDIR /app
 
 # AQUÍ es donde creamos el usuario (IE1: Seguridad y mínimo privilegio)
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN groupadd -r spring && useradd -r -g spring spring
 USER spring:spring
 
 
