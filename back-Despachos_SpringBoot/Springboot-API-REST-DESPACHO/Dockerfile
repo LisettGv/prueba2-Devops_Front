@@ -1,12 +1,22 @@
 FROM maven:3.8.5-openjdk-17 AS build
+WORKDIR /app
 COPY . .
 RUN mvn clean package -DskipTests
 
-# Etapa 2: Ejecución (aquí va lo que ya tenías)
-FROM openjdk:17
-COPY --from=build /target/*.jar app.jar
 
-# Creamos un usuario de sistema para no correr como root
+FROM eclipse-temurin:17-jre-jammy
+WORKDIR /app
+
+
 RUN groupadd -r spring && useradd -r -g spring spring
+
+
+COPY --from=build /app/target/*.jar app.jar
+
+
+RUN chown spring:spring app.jar
+
+# Cambiamos al usuario no-root por seguridad
 USER spring:spring
-ENTRYPOINT ["java","-jar","/app.jar"]
+
+ENTRYPOINT ["java","-jar","app.jar"]
