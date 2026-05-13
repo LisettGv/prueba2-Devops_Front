@@ -4,7 +4,7 @@ COPY . .
 RUN mvn clean package -DskipTests
 
 
-FROM openjdk:17-jdk-slim
+FROM openjdk:17
 COPY --from=build /target/*.jar app.jar
 
 # Creamos un usuario de sistema para no correr como root
