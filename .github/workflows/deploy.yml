@@ -1,8 +1,8 @@
-name: Deploy Innovatech Chile.
+name: Deploy Innovatech Chile
 
 on:
   push:
-    branches: [ main ]
+    branches: [ deploy ] # Ahora el gatillo es la rama deploy
 
 jobs:
   deploy:
@@ -18,11 +18,22 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            # Si la carpeta no existe, clonamos. Si existe, entramos.
             if [ ! -d "proyecto-final" ]; then
-              git clone https://github.com/${{ github.repository }}.git proyecto-final
+              git clone -b deploy https://github.com/${{ github.repository }}.git proyecto-final
             fi
+            
             cd proyecto-final
-            git pull origin main
+            
+            # Forzamos a que traiga los cambios de la rama deploy
+            git fetch origin deploy
+            git reset --hard origin/deploy
+            
+            # Levantamos los servicios con Docker Compose
+            # Usamos --build para que tome los cambios en los Dockerfiles
             docker-compose down
             docker-compose up -d --build
+            
+            # Limpieza de imágenes antiguas para no llenar el disco de la EC2
+            docker image prune -f
             

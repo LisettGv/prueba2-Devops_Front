@@ -9,67 +9,65 @@ services:
       MYSQL_ROOT_PASSWORD: admin123
       MYSQL_DATABASE: tienda_innovatech
     ports:
-      - "3307:3306"
+      - "3306:3306" # Cambiado a 3306 interno/externo para evitar confusiones
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
-      - backend_net
+      - app_network
 
   ventas:
     build:
       context: ./back-Ventas_SpringBoot/Springboot-API-REST
       dockerfile: Dockerfile
     container_name: ventas_service
+    restart: always
     ports:
       - "8080:8080"
     environment:
-      DB_ENDPOINT: db
-      DB_PORT: 3306
-      DB_NAME: tienda_innovatech
-      DB_USERNAME: root
-      DB_PASSWORD: admin123
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/tienda_innovatech?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: admin123
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       - db
     networks:
-      - backend_net
-      - frontend_net
+      - app_network
 
   despachos:
     build:
       context: ./back-Despachos_SpringBoot/Springboot-API-REST-DESPACHO
       dockerfile: Dockerfile
     container_name: despachos_service
+    restart: always
     ports:
       - "8081:8081"
     environment:
-      DB_ENDPOINT: db
-      DB_PORT: 3306
-      DB_NAME: tienda_innovatech
-      DB_USERNAME: root
-      DB_PASSWORD: admin123
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/tienda_innovatech?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: admin123
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       - db
     networks:
-      - backend_net
-      - frontend_net
+      - app_network
 
   frontend:
-    build: ./front_despacho
+    build: 
+      context: ./front_despacho
+      dockerfile: Dockerfile
     container_name: react_frontend
+    restart: always
     ports:
       - "80:80"
-    environment:
-      - VITE_API_URL_VENTAS=${VITE_API_URL_VENTAS}
-      - VITE_API_URL_DESPACHOS=${VITE_API_URL_DESPACHOS}
     depends_on:
       - ventas
       - despachos
     networks:
-      - frontend_net
+      - app_network
 
 volumes:
-  mysql_data:
+  mysql_data: # Definición del volumen para persistencia de datos
 
 networks:
-  backend_net:
-  frontend_net:
+  app_network:
+    driver: bridge

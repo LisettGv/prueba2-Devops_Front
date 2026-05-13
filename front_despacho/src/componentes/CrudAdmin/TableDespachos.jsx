@@ -7,18 +7,23 @@ export const TableDespachos = () => {
   const [despachos, setDespachos] = useState([]);
 
   const despacho = async () => {
+    // CAMBIO AQUÍ: Se reemplaza la IP fija por la variable de entorno
     await axios
-      .get("http://192.168.3.20/api/v1/despachos", {
-        headers:{
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
+      .get(`${import.meta.env.VITE_API_URL}/v1/despachos`, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
         }
       })
       .then((response) => {
         console.log(response.data);
         setDespachos(response.data);
+      })
+      .catch((error) => {
+        console.error("Error al obtener los despachos:", error);
       });
   };
+
   // Llamada a la función para obtener los datos cuando el componente se monta
   useEffect(() => {
     despacho();
@@ -50,9 +55,7 @@ export const TableDespachos = () => {
                 </tr>
               </thead>
               <tbody>
-                {despachos
-               
-                .map((despacho) => (
+                {despachos.map((despacho) => (
                   <tr key={despacho.idDespacho}>
                     <td className="pr-10 py-10 items-center">{despacho.idDespacho}</td>
                     <td className="pr-10 py-10  items-center">
@@ -100,8 +103,8 @@ export const TableDespachos = () => {
           <FormCierreDespacho
             despacho={despachoSeleccionado}
             onClose={() => {
-              //onclose es un prop que pasa funciones al modal con el form abierto, por ende al cerrarse, se ejecutan esas 2 funciones
-              setOpenModal(false), despacho();
+              setOpenModal(false);
+              despacho();
             }}
           />
         )}
