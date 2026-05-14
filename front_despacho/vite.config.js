@@ -1,18 +1,22 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    proxy: {
-      // Configuramos el proxy para que las llamadas a /api 
-      // se redirijan a tu propia instancia de AWS EC2
-      '/api': {
-        target: 'http:98.84.113.186:8080', // Cambia esto por la URL de tu backend
-        changeOrigin: true,
-        secure: false,
-        rewrite: (path) => path.replace(/^\/api/, '')
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const host = (env.VITE_API_HOST || '127.0.0.1').trim().replace(/^https?:\/\//i, '').split('/')[0].split(':')[0]
+  const ventasTarget = `http://${host}:8080`
+
+  return {
+    plugins: [react()],
+    server: {
+      proxy: {
+        '/api': {
+          target: ventasTarget,
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/api/, '')
+        }
       }
     }
   }

@@ -2,14 +2,13 @@ import { useState, useEffect } from "react";
 import { Modal } from "./Modal";
 import { FormDespacho } from "./FormDespacho";
 import axios from "axios";
+import { API_VENTAS } from "../../config/api";
 
 export const TableCompras = () => {
   const [ventas, setVentas] = useState([]);
 
   const compras = async () => {
-    // CAMBIO AQUÍ: Usamos la variable de entorno VITE_API_URL
-    // Importante usar las comillas invertidas ` `
-    await axios.get(`${import.meta.env.VITE_API_URL}/v1/ventas`, {
+    await axios.get(`${API_VENTAS}/v1/ventas`, {
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json'

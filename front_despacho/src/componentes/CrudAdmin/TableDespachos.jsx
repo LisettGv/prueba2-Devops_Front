@@ -1,15 +1,15 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { Modal } from "./Modal";
+import { API_DESPACHOS } from "../../config/api";
 import { FormCierreDespacho } from "./FormCierreDespacho";
 
 export const TableDespachos = () => {
   const [despachos, setDespachos] = useState([]);
 
   const despacho = async () => {
-    // CAMBIO AQUÍ: Se reemplaza la IP fija por la variable de entorno
     await axios
-      .get(`${import.meta.env.VITE_API_URL}/v1/despachos`, {
+      .get(`${API_DESPACHOS}/v1/despachos`, {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'

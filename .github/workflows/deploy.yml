@@ -29,6 +29,9 @@ jobs:
             git fetch origin deploy
             git reset --hard origin/deploy
             
+            # Frontend: una sola variable (misma IP/host que usas en GitHub EC2_HOST)
+            echo "VITE_API_HOST=${{ secrets.EC2_HOST }}" > front_despacho/.env
+            
             # Levantamos los servicios con Docker Compose
             # Usamos --build para que tome los cambios en los Dockerfiles
             docker-compose down
