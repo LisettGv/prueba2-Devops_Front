@@ -10,20 +10,23 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-
+#Servidor Web
 FROM nginx:alpine
 
-# Configuramos permisos y archivos necesarios para que Nginx corra sin privilegios de root
+# Configuramos directorios para que Nginx pueda correr como usuario no-root
 RUN touch /var/run/nginx.pid && \
     chown -R nginx:nginx /var/run/nginx.pid /var/cache/nginx /var/log/nginx /etc/nginx/conf.d
 
 
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
 
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
 
-# Cambiamos al usuario nginx (seguridad)
+# Cambiamos al usuario nginx Mínimo Privilegio
 USER nginx
+
+# Puerto estándar para la web
 EXPOSE 80
+
 CMD ["nginx", "-g", "daemon off;"]

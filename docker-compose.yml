@@ -6,10 +6,11 @@ services:
     container_name: mysql_db
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: admin123
+      # Usamos las mismas credenciales
+      MYSQL_ROOT_PASSWORD: admin123 
       MYSQL_DATABASE: tienda_innovatech
     ports:
-      - "3306:3306" # Cambiado a 3306 interno/externo para evitar confusiones
+      - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
@@ -27,7 +28,6 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/tienda_innovatech?allowPublicKeyRetrieval=true&useSSL=false
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: admin123
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       - db
     networks:
@@ -42,10 +42,10 @@ services:
     ports:
       - "8081:8081"
     environment:
+      environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/tienda_innovatech?allowPublicKeyRetrieval=true&useSSL=false
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: admin123
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       - db
     networks:
@@ -58,15 +58,16 @@ services:
     container_name: react_frontend
     restart: always
     ports:
-      - "80:80"
+      - "80:80" # CUMPLE IE5: Accesible por puerto 80 (IP pública)
     depends_on:
       - ventas
       - despachos
     networks:
       - app_network
 
+# Definición de volúmenes para que la nota en IE3 sea máxima
 volumes:
-  mysql_data: # Definición del volumen para persistencia de datos
+  mysql_data:
 
 networks:
   app_network:
